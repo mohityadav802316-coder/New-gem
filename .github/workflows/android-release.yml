@@ -1,0 +1,94 @@
+name: Android Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: 'Build format (apk, aab, or both)'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - apk
+          - aab
+
+jobs:
+  release:
+    name: Build Release Artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle with Caching
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle Wrapper Executable
+        run: chmod +x ./gradlew
+
+      - name: Check Signing Configuration
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > app/release-keystore.jks
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Signing secrets detected. Building signed release artifacts."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Signing secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) are not configured. Building UNSIGNED release artifacts only."
+          fi
+
+      - name: Build Release APK
+        if: github.event.inputs.release_type != 'aab'
+        env:
+          MOHIT_KEYSTORE_PATH: ${{ steps.signing.outputs.signed == 'true' && 'release-keystore.jks' || '' }}
+          MOHIT_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          MOHIT_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          MOHIT_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Build Release AAB
+        if: github.event.inputs.release_type != 'apk'
+        env:
+          MOHIT_KEYSTORE_PATH: ${{ steps.signing.outputs.signed == 'true' && 'release-keystore.jks' || '' }}
+          MOHIT_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          MOHIT_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          MOHIT_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:bundleRelease --no-daemon --stacktrace
+
+      - name: Clean Up Decoded Keystore
+        if: always()
+        run: rm -f app/release-keystore.jks
+
+      - name: Upload Release APK
+        if: github.event.inputs.release_type != 'aab'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.signing.outputs.signed == 'true' && 'mohit-music-release-signed-apk' || 'mohit-music-release-unsigned-apk' }}
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload Release AAB
+        if: github.event.inputs.release_type != 'apk'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.signing.outputs.signed == 'true' && 'mohit-music-release-signed-aab' || 'mohit-music-release-unsigned-aab' }}
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

@@ -1,0 +1,46 @@
+Mohit Music
+Copyright (c) 2026 Mohityadav
+
+This project is licensed under the GNU General Public License v3.0 (GPL-3.0)
+in compatibility with its dependency on NewPipe Extractor.
+
+========================================================================
+THIRD-PARTY OPEN SOURCE SOFTWARE NOTICES
+========================================================================
+
+1. NewPipe Extractor (com.github.teamnewpipe:NewPipeExtractor)
+   - Copyright (c) TeamNewPipe contributors
+   - License: GNU General Public License v3.0 (GPL-3.0)
+   - URL: https://github.com/TeamNewPipe/NewPipeExtractor
+
+2. AndroidX & Jetpack Libraries (Compose, Lifecycle, Navigation, Room, DataStore, DocumentFile)
+   - Copyright (c) The Android Open Source Project
+   - License: Apache License 2.0
+   - URL: https://developer.android.com/jetpack
+
+3. AndroidX Media3 (ExoPlayer, MediaSession, OkHttp DataSource)
+   - Copyright (c) The Android Open Source Project
+   - License: Apache License 2.0
+   - URL: https://github.com/androidx/media
+
+4. Kotlin Standard Library & Kotlinx Coroutines
+   - Copyright (c) JetBrains s.r.o. and Kotlin Programming Language contributors
+   - License: Apache License 2.0
+   - URL: https://kotlinlang.org
+
+5. OkHttp
+   - Copyright (c) Square, Inc.
+   - License: Apache License 2.0
+   - URL: https://square.github.io/okhttp
+
+6. Coil (Coroutine Image Loader)
+   - Copyright (c) Coil Contributors
+   - License: Apache License 2.0
+   - URL: https://coil-kt.github.io/coil
+
+7. JUnit 4
+   - Copyright (c) JUnit contributors
+   - License: Eclipse Public License 1.0
+   - URL: https://junit.org/junit4
+
+All trademarks, copyrights, and licenses belong to their respective owners.
